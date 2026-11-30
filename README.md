@@ -2,13 +2,14 @@
 
 # ⚡ AntiSplit-X
 
-**A modern, on-device Android utility to merge Split APK bundles into standalone, installable `.apk` files — fast, clean, and built with Material Design 3.**
+**A modern, on-device Android utility to merge Split APK bundles into standalone `.apk` files and patch DEX, Binary XML, `resources.arsc`, Assets & Patch Packs — fast, clean, and built with Material Design 3.**
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://www.android.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![Smali](https://img.shields.io/badge/Smali%20%2F%20dexlib2-FF6D00?style=for-the-badge&logo=openjdk&logoColor=white)](https://github.com/google/smali)
 [![Shizuku](https://img.shields.io/badge/Shizuku-Supported-5C6BC0?style=for-the-badge)](https://shizuku.rikka.app/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](#%EF%B8%8F-license)
+[![License](https://img.shields.io/badge/License-MIT-00BFA5.svg?style=for-the-badge)](#%EF%B8%8F-license)
 
 [✨ Features](#-key-features) • [📸 Screenshots](#-screenshots) • [🚀 How to Use](#-how-to-use) • [🔐 Permissions](#-permissions) • [💖 Sponsor](#-sponsor-this-project) • [🏆 Credits](#-credits--acknowledgements)
 
@@ -18,9 +19,9 @@
 
 ## 📖 Overview
 
-**AntiSplit-X** converts split application packages (`.apks`, `.xapk`, `.apkm`, `.zip`, or loose split `.apk` files) into a single, universal `.apk` directly on your Android device — no PC or root required.
+**AntiSplit-X** converts split application packages (`.apks`, `.xapk`, `.apkm`, `.zip`, or loose split `.apk` files) into a single, universal `.apk` — and lets you patch standalone `.apk` files directly on your Android device with **no PC or root required**.
 
-Designed from the ground up with **Kotlin** and **Jetpack Compose**, it pairs a sleek, customizable Material You interface with reliable resource/icon preservation, flexible signing options, batch processing, and optional Shizuku integration.
+Built from scratch with **Kotlin** and **Jetpack Compose**, it pairs a sleek Material You interface with alignment-safe APKEditor merging, a multi-core `dexlib2`/Smali patching engine, in-memory Binary XML / `resources.arsc` / `assets/` patching, `.zip`/`.txt` Patch Pack execution, V1/V2/V3 signing, and Shizuku silent installation.
 
 ---
 
@@ -29,30 +30,48 @@ Designed from the ground up with **Kotlin** and **Jetpack Compose**, it pairs a 
 ### 🔧 Merging & Split Management
 | Feature | Description |
 | :--- | :--- |
-| 📦 **Universal Format Support** | Merge `.apks`, `.xapk`, `.apkm`, and `.zip` split bundles seamlessly. |
+| 📦 **Universal Format Support** | Merge `.apks`, `.xapk`, `.apkm`, and `.zip` split bundles — or load standalone `.apk` files directly for patching & signing. |
 | 🧩 **Batch & Multi-APK Merging** | Select multiple split archives at once for sequential batch merging, or pick multiple loose `.apk` split files to combine into one APK. |
 | 🤖 **Smart Device Matching** | Automatically detects your device's ABI and screen density while preserving adaptive launcher icons and required native libraries. |
 | 📱 **Installed App Extraction** | Pick any installed split app from your device to extract, merge, and export as a standalone `.apk` or `.apks` backup. |
 | 🗜️ **Compression Control** | Choose between Fastest (Stored), Speed (Level 1), Balanced (Level 6), or Maximum (Level 9). |
 | 🧠 **Low-Memory Recovery** | Automatically retries with device-relevant splits if a massive multi-language bundle hits memory limits. |
 
-### ✍️ Signing, Protection & Reliability
+### 🧬 DEX / Smali, XML & Resource Patching
 | Feature | Description |
 | :--- | :--- |
-| 🔐 **Built-in APK Signer** | Sign output APKs on-device with **V1**, **V2**, and **V3** signature schemes (or export unsigned). |
-| 🗝️ **Flexible Key Sources** | Supports the built-in Debug Keystore, custom `.jks`/`.p12` keystores, and `.pk8` + `.pem`/`.key` pairs. |
-| 🛡️ **Protection & Manifest Tools** | Scans for integrity/tamper protections, warns before risky re-signing, and cleans Play Store split/license metadata from `AndroidManifest.xml`. |
-| 🗄️ **Signature Conflict Backup** | Automatically backs up an installed app to `.apks` before uninstalling it to resolve signature mismatches. |
-| ✅ **Post-Build Verification** | Verifies output APK entries and DEX checksums after merging. |
+| ⚡ **Multi-Core DEX / Smali Engine** | Fast `dexlib2` pre-filtering skips unrelated classes before Baksmali disassembly, running across CPU cores with sequential rule order (`#1 → #2 → #3`). |
+| 🎯 **MT & APK Editor Capture Groups** | Supports single-line `.` regex safety, `[\s\S]` multi-line matching, Method Stubs (`Void`, `Null`, `True`, `False`, `0`, `""`, or custom Smali), and `$0–$99`, `${GROUP0}–${GROUP99}`, `\0–\9`, `\n`/`\t`. |
+| 📄 **Binary XML Patcher** | Patch `AndroidManifest.xml` and `res/**/*.xml` string pools in-memory without full `apktool` decompilation. |
+| 🏷️ **`resources.arsc` & Assets Patcher** | Update compiled string resources by `type/name` (e.g. `string/app_name`), and run regex/literal Find & Replace on UTF-8 files in `assets/` and `res/raw/`. |
+| 🔍 **Search, ⓘ Guides & Confirmations** | Built-in search bars, `ⓘ` Info usage guides, theme-matched full-width editor dialogs, and Yes/No delete confirmations. |
 
-### 🎨 UI, Automation & Power-User Controls
+### 🧰 Patch Packs (`.zip` / `.txt`) & File/Folder Injector
 | Feature | Description |
 | :--- | :--- |
-| 🎭 **Material You & AMOLED** | Dynamic Color (Android 12+), custom color palettes, Light/Dark/System themes, pure black AMOLED mode, and adjustable card corner radius. |
-| ⚡ **Shizuku Integration** | Optional streamlined APK installation via Shizuku without extra prompts. |
-| 💻 **Live Terminal Logs** | Watch real-time, color-coded progress inline on the home screen or in a dedicated dialog. |
-| 📁 **Flexible Output & Naming** | Save to `Downloads/AntiSplit`, the source folder, a custom directory, or prompt every time — with customizable filename suffixes. |
-| 🧹 **Auto-Cleanup & Auto-Merge** | One-tap workflows for power users with automatic cleanup of temporary cache files. |
+| 📥 **Multi-Select Patch Pack Import** | Import multiple `.zip` or `.txt` patch packs at once with atomic saving and sequential `#1 → #2 → #3` ordering. |
+| 📜 **APK Editor `patch.txt` Engine** | Supports `[PACKAGE]`, `[AUTHOR]`, `[MATCH_REPLACE]`, `[ADD_FILES]`, `[REMOVE_FILES]`, `[MERGE]`, `[MATCH_ASSIGN]`, `[MATCH_GOTO]`, `[GOTO]`, and `[DUMMY]`. |
+| 📂 **Direct File, DEX & Folder Injection** | Inject any file (`.dex` files with blank target auto-assign to `classesN.dex`), inject entire folders (auto-compiles `.smali` files into `classesN.dex`), or strip paths with **Remove Path**. |
+
+### ✍️ Signing, Protection Scanner & Reliability
+| Feature | Description |
+| :--- | :--- |
+| 🔐 **Built-in APK Signer** | Sign output APKs on-device with **V1**, **V2**, and **V3** signature schemes (`V1+V2+V3` default) or export unsigned. |
+| 🗝️ **Flexible Key Sources** | Supports the built-in Debug Keystore, custom `.jks`/`.p12` keystores, and `.pk8` + `.pem`/`.key` pairs. |
+| 🛡️ **Expanded Protection Scanner** | Detects PairIP, Qihoo 360 Jiagu, Tencent Legu, SecNeo/Bangcle, DexProtector, LIAPP, Baidu Protect, iJiami, APKProtect, NPProtect, AppGuard, AppSealing, Promon SHIELD, Arxan, and Verimatrix — with hardened-APK alerts. |
+| 🧹 **Manifest Cleanup** | Structurally strips `CHECK_LICENSE`, PairIP, PlayCore, and Stamp metadata from `AndroidManifest.xml`. |
+| 🗄️ **Signature Conflict Backup** | Automatically backs up an installed app to `.apks` in your active output folder before uninstalling to resolve signature mismatches. |
+| ✅ **Alignment-Safe & Verified** | Rewrites APKs via `ApkModule` to preserve ZIP/`resources.arsc`/`.so` alignment and verifies ZIP entries + DEX Adler32 checksums. |
+
+### 🎨 UI, Quick Pipeline & Power-User Controls
+| Feature | Description |
+| :--- | :--- |
+| 🎛️ **Home Quick Patch Pipeline** | Responsive 1-tap pills right on the Home screen for `DEX`, `XML`, `Packs`, `Sign: ON/OFF` (red highlight when OFF), `Auto-Merge: ON/OFF`, and `Skip All Patches`. |
+| 📦 **Output APKs Viewer** | Browse generated APKs newest-first right from the Home screen with Search, Install, Share, and Delete. |
+| 🎭 **Material You & AMOLED** | Dynamic Color (Android 12+), 8 color palettes, Light/Dark/System themes (in Settings), pure black AMOLED mode, marquee scrolling, and adjustable card corner radius. |
+| ⚡ **Shizuku Silent Install** | Optional streamlined background APK installation via Shizuku without extra prompts. |
+| 💻 **Live Terminal Logs** | Watch real-time, color-coded progress inline on the Home screen or in a dedicated dialog. |
+| 📁 **Smart Output Directory** | Defaults to `/storage/emulated/0/MT2/apks` — or save to `Downloads/AntiSplit`, the source folder, a custom directory, or prompt every time. |
 
 ---
 
@@ -70,23 +89,29 @@ Designed from the ground up with **Kotlin** and **Jetpack Compose**, it pairs a 
 
 ## 🚀 How to Use
 
-### 1. Merging a Split Bundle (`.apks` / `.xapk` / `.apkm` / `.zip`)
-1. Open **AntiSplit-X** and tap the **Select File** drop-zone (or **Share / Open With** directly from any file manager).
-2. *(Optional)* Review or filter the detected splits in the **Split Selection** dialog, or enable **Auto-Select Splits** in Settings.
-3. Tap **Merge** — AntiSplit-X combines the modules, cleans split metadata, and signs the APK.
-4. Tap **Install APK** or **Share** when finished.
+### 1. Merging a Split Bundle or Patching a Standalone `.apk`
+1. Open **AntiSplit-X** and tap the **Tap to Pick APK / Split** card (or **Share / Open With** directly from any file manager).
+2. *(Optional)* Use the **Patches & Options** card on the Home screen to arm **DEX**, **XML**, or **Packs**, toggle **Sign**, or switch **Auto-Merge: OFF** if you want to review splits/options before running.
+3. Tap **Merge Splits → Single APK** (or **Patch Standalone APK**).
+4. Tap **Install APK** or **Share** when finished — or open the **Output APKs** button on the Home screen anytime to view recent builds.
 
-### 2. Merging Multiple Files or Loose `.apk` Splits
-* **Multiple Archives (Batch):** In the file picker, long-press to select multiple `.apks`/`.xapk`/`.apkm` files — AntiSplit-X will merge them one after another automatically.
-* **Loose `.apk` Splits:** Select multiple split `.apk` files (e.g., `base.apk`, `split_config.arm64_v8a.apk`, `split_config.xxhdpi.apk`) together in the file picker to combine them into a single APK.
+### 2. Using DEX, XML & Resource Rules
+* Tap **`DEX (N)`** or **`XML (N)`** on the Home screen (or go to **Settings → APK Patching & Silent Install**).
+* Tap **Add Rule**, pick **Smali Find & Replace** / **Method Stub** (or **Binary XML** / **`resources.arsc`** / **Assets / Raw**), and tap **`ⓘ`** anytime for syntax & capture-group examples.
+* Use the **`↑` / `↓`** arrows on DEX rule cards to control exact sequential execution order.
 
-### 3. Extracting & Merging an Installed App
-1. Tap **Installed Apps** on the home screen.
+### 3. Importing Patch Packs (`.zip` / `.txt`) & Injecting Files/Folders
+* Tap **`Packs (N)`** on the Home screen.
+* Tap **Import `.zip` / `.txt`** to select one or multiple patch packs at once.
+* Use **Inject File / DEX**, **Inject Folder**, or **Remove Path** to add assets, libraries, `.dex` files, or `.smali` folders directly into your output APK.
+
+### 4. Extracting & Merging an Installed App
+1. Tap **Installed Apps** on the Home screen.
 2. Search or select any split-installed application.
 3. Choose **Merge** to build a standalone APK (or export a raw `.apks` backup).
 
-### 4. Custom Signing & Shizuku (Optional)
-* **Custom Signing:** Go to **Settings → Signing** to pick a `.jks`/`.p12` keystore or `.pk8` + `.pem` key files and choose your preferred signature scheme (`V1`, `V2`, `V3`).
+### 5. Custom Signing & Shizuku (Optional)
+* **Custom Signing:** Go to **Settings → Signing & Keystore** to pick a `.jks`/`.p12` keystore or `.pk8` + `.pem` key files and choose your signature scheme (`V1`, `V2`, `V3`).
 * **Shizuku:** Ensure the Shizuku service is running, enable **Shizuku Install** in Settings, and grant permission when prompted.
 
 ---
@@ -95,9 +120,9 @@ Designed from the ground up with **Kotlin** and **Jetpack Compose**, it pairs a 
 
 | Permission | Purpose |
 | :--- | :--- |
-| **Storage / All Files Access** | Read split bundles and save merged APKs to your chosen directory. |
+| **Storage / All Files Access** | Read split bundles, patch packs, and save output APKs (default: `/storage/emulated/0/MT2/apks`). |
 | **Query All Packages** | List installed split apps for extraction and backup. |
-| **Request Install Packages** | Launch the installer after a merge completes. |
+| **Request Install Packages** | Launch the installer after a build completes. |
 | **Notifications** | Show merge/install status updates on Android 13+. |
 | **Internet** | Check for app updates on GitHub (can be toggled off in Settings). |
 
@@ -126,6 +151,7 @@ AntiSplit-X is crafted by **[Hiaashuu (Aashuu)](https://github.com/Hiaashuu)** a
 
 * **[Hiaashuu (Aashuu)](https://github.com/Hiaashuu)** — UI/UX design, Jetpack Compose architecture, and core app integration.
 * **[APKEditor](https://github.com/REAndroid/APKEditor) by REAndroid** — Core APK merging engine and binary XML/resource handling.
+* **[Smali / Baksmali / dexlib2](https://github.com/google/smali)** — On-device DEX disassembly, Smali patching, and recompilation.
 * **[apksig-android](https://github.com/MuntashirAkon/apksig-android) by MuntashirAkon** — On-device AOSP `apksig` port for V1/V2/V3 APK signing.
 * **[Shizuku](https://github.com/RikkaApps/Shizuku-API) by RikkaApps** — Elevated ADB/system API integration for streamlined installs.
 
@@ -135,7 +161,7 @@ AntiSplit-X is crafted by **[Hiaashuu (Aashuu)](https://github.com/Hiaashuu)** a
 
 This project is licensed under the **MIT License**.
 
-> **Note:** Upstream open-source libraries used by this project (such as APKEditor, apksig-android, and Shizuku) are governed by their own respective licenses.
+> **Note:** Upstream open-source libraries used by this project (such as APKEditor, Smali/dexlib2, apksig-android, and Shizuku) are governed by their own respective licenses.
 
 ```text
 MIT License
